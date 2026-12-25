@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0B2545">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SK Tandek • One-Stop Digital Portal</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Konfigurasi Warna Biru Korporat Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#071930',
+                            900: '#0B2545',
+                            800: '#134074',
+                            700: '#1D4ED8',
+                        },
+                        gold: {
+                            500: '#D97706',
+                            400: '#F59E0B',
+                            100: '#FEF3C7',
+                        }
+                    },
+                    boxShadow: {
+                        'app-frame': '0 25px 50px -12px rgba(11, 37, 69, 0.25)',
+                        'card': '0 2px 10px -2px rgba(11, 37, 69, 0.06), 0 1px 3px -1px rgba(11, 37, 69, 0.04)',
+                        'card-hover': '0 10px 25px -5px rgba(19, 64, 116, 0.14), 0 4px 10px -4px rgba(19, 64, 116, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Gaya asas untuk pengalaman aplikasi mudah alih yang lancar */
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #E2E8F0;
+        }
+
+        /* Latar belakang biru korporat untuk header */
+        .hero-pattern {
+            background-color: #0f2a5c;
+            background-image:
+                radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.35) 0%, transparent 55%),
+                radial-gradient(circle at 0% 100%, rgba(15, 42, 92, 0.7) 0%, transparent 50%),
+                linear-gradient(145deg, #0f2a5c 0%, #1e40af 100%);
+        }
+
+        /* Kesan sentuhan kad aplikasi */
+        .app-card {
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .app-card:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 antialiased selection:bg-navy-800 selection:text-white">
+
+    <!-- =========================================================
+         BEKAS UTAMA (MOBILE-FIRST, ALIRAN DOKUMEN NORMAL)
+         Tiada margin negatif & tiada pertindihan antara bahagian
+         ========================================================= -->
+    <div class="min-h-screen w-full max-w-[480px] mx-auto bg-[#F1F5F9] sm:shadow-app-frame flex flex-col">
+
+        <!-- =========================================================
+             1. HEADER SEKOLAH (BIRU KORPORAT + LOGO + MOTTO + INFO)
+             ========================================================= -->
+        <header class="hero-pattern text-white px-5 pt-6 pb-6 rounded-b-3xl shadow-md">
+            <!-- Bar Atas: Tag Portal & Butang Ikon Info ("i") -->
+            <div class="flex items-center justify-between gap-2 mb-5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tracking-wide text-blue-100">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    PORTAL RASMI GURU &amp; AKP
+                </span>
+                <button
+                    type="button"
+                    onclick="openInfoModal()"
+                    aria-label="Info Portal dan Pembangun"
+                    title="Info Portal & Pembangun"
+                    class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center transition-all active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Identiti Sekolah: Logo & Nama -->
+            <div class="flex items-center gap-4">
+                <!-- Bekas Logo Sekolah (Memuatkan Logo Sekolah.jpg dengan bingkai hitam kemas, jika tiada papar SVG jata rasmi) -->
+                <div class="w-16 h-16 shrink-0 rounded-2xl bg-black p-1.5 border-2 border-white/90 shadow-lg flex items-center justify-center overflow-hidden">
+                    <img
+                        id="school-logo-img"
+                        src="Logo Sekolah.jpg"
+                        alt="Logo Rasmi SK Tandek"
+                        class="w-full h-full object-contain"
+                        onerror="this.style.display='none'; document.getElementById('school-logo-fallback').classList.remove('hidden');"
+                    >
+                    <!-- Jata SVG Sandaran Tepat SK Tandek (Merah, Kuning-Obor, Hijau-Atom & Buku, Reben Merah) -->
+                    <svg id="school-logo-fallback" class="hidden w-full h-full" viewBox="0 0 120 125" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Jata Rasmi SK Tandek">
+                        <defs>
+                            <clipPath id="shield-clip">
+                                <path d="M26 30 H94 V72 C94 94 76 105 60 110 C44 105 26 94 26 72 Z"/>
+                            </clipPath>
+                            <path id="ribbon-text-path" d="M18 76 C22 104 42 117 60 117 C78 117 98 104 102 76"/>
+                        </defs>
+                        <!-- Bahagian Atas Merah: PELAJARAN / KUNCI KEMAJUAN -->
+                        <path d="M38 6 H82 L94 18 V30 H26 V18 Z" fill="#D91E18" stroke="#111111" stroke-width="2"/>
+                        <line x1="26" y1="19" x2="94" y2="19" stroke="#111111" stroke-width="1.5"/>
+                        <text x="60" y="15.5" text-anchor="middle" fill="#111111" font-family="Plus Jakarta Sans, sans-serif" font-size="7.5" font-weight="800">PELAJARAN</text>
+                        <text x="60" y="27" text-anchor="middle" fill="#111111" font-family="Plus Jakarta Sans, sans-serif" font-size="6.8" font-weight="800">KUNCI KEMAJUAN</text>
+
+                        <!-- Perisai Terbahagi Pepenjuru (Kuning Kiri Atas & Hijau Kanan Bawah) -->
+                        <g clip-path="url(#shield-clip)">
+                            <polygon points="26,30 94,30 26,110" fill="#FDE047"/>
+                            <polygon points="94,30 94,110 26,110" fill="#2E7D32"/>
+                            <line x1="94" y1="30" x2="26" y2="110" stroke="#111111" stroke-width="2"/>
+                        </g>
+                        <path d="M26 30 H94 V72 C94 94 76 105 60 110 C44 105 26 94 26 72 Z" fill="none" stroke="#111111" stroke-width="2"/>
+
+                        <!-- Obor Berapi Merah (Kiri Atas - Latar Kuning) -->
+                        <g transform="translate(33, 33)">
+                            <!-- Sinar Api -->
+                            <path d="M3 7 L6 9 M2 13 L5 13 M4 19 L7 17 M21 7 L18 9 M22 13 L19 13 M20 19 L17 17" stroke="#111111" stroke-width="1.5" stroke-linecap="round"/>
+                            <!-- Api Merah -->
+                            <path d="M12 2 C15 6 18 9 17 14 C16 17 14 18 12 18 C10 18 8 17 7 14 C6 9 9 6 12 2 Z" fill="#D91E18" stroke="#111111" stroke-width="1.3"/>
+                            <!-- Batang Obor Putih -->
+                            <rect x="6" y="17" width="12" height="4" rx="1.5" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+                            <polygon points="8,21 16,21 13.5,39 10.5,39" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+                        </g>
+
+                        <!-- Simbol Atom Putih (Kanan - Latar Hijau) -->
+                        <g transform="translate(76, 62)" stroke="#FFFFFF" stroke-width="1.3" fill="none">
+                            <ellipse rx="10" ry="4"/>
+                            <ellipse rx="10" ry="4" transform="rotate(60)"/>
+                            <ellipse rx="10" ry="4" transform="rotate(120)"/>
+                            <circle r="1.8" fill="#FFFFFF"/>
+                        </g>
+
+                        <!-- Buku Terbuka Putih (Bawah - Latar Hijau) -->
+                        <g transform="translate(44, 80)">
+                            <path d="M2 14 L7 4 C11 4 14 5 16 7 C18 5 21 4 25 4 L30 14 C25 14 20 15 16 17 C12 15 7 14 2 14 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+                            <line x1="16" y1="7" x2="16" y2="17" stroke="#111111" stroke-width="1.2"/>
+                            <path d="M8 8 H13 M7 11 H13 M19 8 H24 M19 11 H25" stroke="#111111" stroke-width="0.9" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Reben Merah Bawah: SEKOLAH KEBANGSAAN TANDEK -->
+                        <path d="M12 68 C7 68 6 82 14 84 C20 107 40 120 60 120 C80 120 100 107 106 84 C114 82 113 68 108 68 C104 68 101 72 100 78 C95 100 77 111 60 111 C43 111 25 100 20 78 C19 72 16 68 12 68 Z" fill="#D91E18" stroke="#111111" stroke-width="2"/>
+                        <text fill="#111111" font-family="Plus Jakarta Sans, sans-serif" font-size="6.4" font-weight="800" letter-spacing="0.4">
+                            <textPath href="#ribbon-text-path" startOffset="50%" text-anchor="middle">SEKOLAH KEBANGSAAN TANDEK</textPath>
+                        </text>
+                    </svg>
+                </div>
+
+                <!-- Teks Sekolah & Motto -->
+                <div class="min-w-0">
+                    <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight leading-tight text-white">
+                        SK TANDEK, KOTA MARUDU
+                    </h1>
+                    <p class="text-xs text-blue-100/95 mt-0.5 font-medium">
+                        One-Stop Digital Portal • Guru &amp; AKP
+                    </p>
+                    <div class="mt-2">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold-400/20 border border-gold-400/40 text-[10px] font-bold tracking-[0.1em] text-gold-400 uppercase">
+                            PELAJARAN KUNCI KEMAJUAN
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ucapan Dinamik Mengikut Waktu -->
+            <div class="mt-5 pt-4 border-t border-white/15">
+                <p id="greeting-text" class="text-sm font-semibold text-white">
+                    Selamat Datang, Warga SK Tandek
+                </p>
+                <p class="text-xs text-blue-100/85 mt-0.5">
+                    Pilih aplikasi ekosistem di bawah untuk akses pantas.
+                </p>
+            </div>
+        </header>
+
+        <!-- =========================================================
+             2. KANDUNGAN UTAMA (ALIRAN MENEGAK BERSIH DENGAN GAP)
+             ========================================================= -->
+        <main class="flex-1 px-4 py-5 flex flex-col gap-4">
+
+            <!-- Banner Sambutan / Status Ringkas & Tarikh/Masa Langsung -->
+            <section class="bg-white rounded-2xl p-4 shadow-card border border-slate-200/80">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-navy-900/5 text-navy-800 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="text-xs font-bold text-navy-900 uppercase tracking-wider truncate">
+                                Akses Pantas Ekosistem Digital
+                            </h2>
+                            <p id="current-datetime" class="text-[11px] font-medium text-slate-500 mt-0.5 truncate">
+                                <!-- Tarikh & masa langsung diisi oleh JavaScript -->
+                            </p>
+                        </div>
+                    </div>
+
+                    <span id="status-summary" class="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-navy-800 border border-blue-100">
+                        <!-- Status bilangan -->
+                    </span>
+                </div>
+
+                <!-- Butang Penapis (Filter Chips) -->
+                <div class="flex items-center gap-2" role="tablist" aria-label="Tapis aplikasi">
+                    <button
+                        type="button"
+                        onclick="setFilter('all')"
+                        id="filter-all"
+                        class="filter-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all bg-navy-900 text-white shadow-sm">
+                        Semua
+                    </button>
+                    <button
+                        type="button"
+                        onclick="setFilter('active')"
+                        id="filter-active"
+                        class="filter-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                        Aktif
+                    </button>
+                    <button
+                        type="button"
+                        onclick="setFilter('coming_soon')"
+                        id="filter-coming_soon"
+                        class="filter-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                        Akan Datang
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. Grid 6 Ekosistem Aplikasi (2 Lajur Responsif pada Telefon Bimbit) -->
+            <section aria-label="Senarai Ekosistem Aplikasi">
+                <div id="apps-grid" class="grid grid-cols-2 gap-3.5">
+                    <!-- Kad aplikasi dijana secara dinamik oleh JavaScript daripada APPS_CONFIG -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- =========================================================
+             4. FOOTER & KREDIT RASMI PEMBANGUN APLIKASI
+             ========================================================= -->
+        <footer class="mt-auto bg-white border-t border-slate-200/80 px-4 py-5">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-navy-700">
+                            Pembangun &amp; Pentadbir Sistem
+                        </p>
+                        <p class="font-display text-sm font-extrabold text-navy-900 mt-0.5">
+                            Cikgu Syahrul
+                        </p>
+                        <p class="text-[11px] font-medium text-slate-600 mt-0.5 leading-snug">
+                            Penolong Kanan Pentadbiran (PK1) • Penyelaras &amp; Pembangun Aplikasi Digital SK Tandek
+                        </p>
+                    </div>
+                    <div class="w-9 h-9 rounded-xl bg-navy-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-slate-200/80 flex flex-col gap-2">
+                    <p class="text-[10px] text-slate-500 leading-relaxed">
+                        Inisiatif Transformasi Digital Dalaman • SK Tandek, Kota Marudu, Sabah • Hak Cipta Terpelihara &copy; 2027
+                    </p>
+                    <div>
+                        <button
+                            type="button"
+                            onclick="openInfoModal()"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-bold text-navy-700 hover:text-navy-900 transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Info Portal &amp; Pembangun
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- =========================================================
+         MODAL 1: BUTIRAN APLIKASI (TERSEMBUNYI SECARA LALAI: hidden)
+         ========================================================= -->
+    <div id="app-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <!-- Latar Belakang Gelap -->
+        <div onclick="closeAppModal()" class="fixed inset-0 bg-navy-950/60 backdrop-blur-[2px]"></div>
+
+        <!-- Kotak Dialog -->
+        <div class="relative w-full max-w-[420px] bg-white rounded-3xl p-6 shadow-2xl z-10">
+            <!-- Butang Tutup (X) yang Jelas -->
+            <button
+                type="button"
+                onclick="closeAppModal()"
+                aria-label="Tutup dialog"
+                class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <div class="flex items-start gap-3.5 pr-8">
+                <div id="modal-icon-box" class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center">
+                    <!-- Ikon SVG dimasukkan secara dinamik -->
+                </div>
+                <div class="min-w-0">
+                    <span id="modal-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide mb-1.5">
+                        <!-- Status -->
+                    </span>
+                    <h3 id="modal-title" class="font-display text-base font-extrabold text-navy-900 leading-snug">
+                        <!-- Tajuk Aplikasi -->
+                    </h3>
+                    <p id="modal-subtitle" class="text-xs font-medium text-slate-500 mt-0.5">
+                        <!-- Subtajuk -->
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kotak Mesej -->
+            <div id="modal-message-box" class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
+                <!-- Mesej dinamik -->
+            </div>
+
+            <!-- Butang Tutup -->
+            <div class="mt-5">
+                <button
+                    type="button"
+                    onclick="closeAppModal()"
+                    class="w-full py-3 px-4 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition-all active:scale-[0.98]">
+                    Faham, Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: INFO PORTAL & PEMBANGUN (TERSEMBUNYI SECARA LALAI: hidden)
+         ========================================================= -->
+    <div id="info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+        <!-- Latar Belakang Gelap -->
+        <div onclick="closeInfoModal()" class="fixed inset-0 bg-navy-950/60 backdrop-blur-[2px]"></div>
+
+        <!-- Kotak Dialog -->
+        <div class="relative w-full max-w-[430px] max-h-[88vh] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl z-10">
+            <!-- Butang Tutup (X) yang Jelas -->
+            <button
+                type="button"
+                onclick="closeInfoModal()"
+                aria-label="Tutup maklumat"
+                class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <!-- Tajuk Modal -->
+            <div class="flex items-center gap-3 mb-4 pr-8">
+                <div class="w-11 h-11 rounded-2xl bg-navy-900 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 id="info-modal-title" class="font-display text-base font-extrabold text-navy-900">Info Portal &amp; Pembangun</h3>
+                    <p class="text-xs text-slate-500">One-Stop Digital Portal SK Tandek</p>
+                </div>
+            </div>
+
+            <!-- Bahagian 1: Mengenai Portal -->
+            <div class="space-y-3 mb-4">
+                <h4 class="text-[11px] font-bold uppercase tracking-wider text-navy-700">1. Mengenai Portal</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Hab berpusat mesra telefon bimbit ini direka khas untuk akses pantas Guru &amp; AKP <strong>SK Tandek, Kota Marudu</strong>. Anda boleh menyimpan ikon portal ini pada skrin utama telefon bimbit anda:
+                </p>
+                <div class="space-y-2 text-xs">
+                    <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-100">
+                        <p class="font-bold text-navy-900 mb-0.5">Android (Google Chrome)</p>
+                        <p class="text-slate-600">Tekan ikon <strong>3 titik (⋮)</strong> di penjuru kanan atas &rarr; pilih <strong>"Add to Home screen"</strong> atau <strong>"Install app"</strong>.</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <p class="font-bold text-navy-900 mb-0.5">iPhone / iPad (Safari)</p>
+                        <p class="text-slate-600">Tekan butang <strong>Kongsi (Share)</strong> di bahagian bawah &rarr; pilih <strong>"Add to Home Screen"</strong>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bahagian 2: Profil Pembangun Aplikasi -->
+            <div class="pt-4 border-t border-slate-200/80 space-y-2.5">
+                <h4 class="text-[11px] font-bold uppercase tracking-wider text-navy-700">2. Profil Pembangun Aplikasi</h4>
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-800 text-white shadow-sm">
+                    <div class="flex items-center gap-3 mb-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-display font-extrabold text-sm text-gold-400 shrink-0">
+                            CS
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-display text-sm font-extrabold text-white leading-tight">Cikgu Syahrul</p>
+                            <p class="text-[11px] text-blue-100 font-medium mt-0.5">Pembangun Aplikasi &amp; Pentadbir Sistem Dalaman</p>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-blue-100/90 leading-relaxed">
+                        <strong>Penolong Kanan Pentadbiran (PK1)</strong>, SK Tandek, Kota Marudu, Sabah. Beliau membina dan menyelaras ekosistem aplikasi digital sekolah ini secara dalaman dan percuma bagi memudahkan urusan pentadbiran serta meringankan beban tugas perkeranian warga SK Tandek.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Butang Tutup di Bawah -->
+            <div class="mt-5">
+                <button
+                    type="button"
+                    onclick="closeInfoModal()"
+                    class="w-full py-3 px-4 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition-all active:scale-[0.98]">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         SKRIP KONFIGURASI & LOGIK PORTAL
+         ========================================================= -->
+    <script>
+        /**
+         * =====================================================================
+         * KONFIGURASI EKOSISTEM APLIKASI SK TANDEK (MUDAH DIKEMAS KINI)
+         * =====================================================================
+         * Panduan untuk Pentadbir GitHub:
+         * 1. Untuk mengaktifkan pautan "Jadual Waktu Sekolah" atau
+         *    "Rancangan Pengajaran Tahunan 2027", gantikan tanda "#"
+         *    pada bahagian `url` dengan pautan sebenar (contoh: "https://...").
+         * 2. Apabila aplikasi lain (nombor 2 hingga 5) sudah siap, tukar
+         *    `status: "coming_soon"` kepada `status: "active"` dan masukkan `url`.
+         * 3. Pastikan fail logo rasmi bernama `Logo Sekolah.jpg` dimuat naik
+         *    di dalam folder GitHub yang sama dengan `index.html`.
+         */
+        const APPS_CONFIG = [
+            {
+                id: 1,
+                title: "Jadual Waktu Sekolah",
+                subtitle: "Semakan jadual kelas & guru",
+                status: "active", // "active" atau "coming_soon"
+                url: "#",         // <-- TAMPAL PAUTAN JADUAL WAKTU DI SINI NANTI
+                accentBg: "bg-blue-50",
+                accentText: "text-navy-700",
+                iconSvg: `
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>`
+            },
+            {
+                id: 2,
+                title: "e-Rekod Cuti & Kursus",
+                subtitle: "Pengurusan cuti & LDP",
+                status: "coming_soon",
+                url: "#",
+                accentBg: "bg-slate-100",
+                accentText: "text-slate-500",
+                iconSvg: `
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>`
+            },
+            {
+                id: 3,
+                title: "e-RPH",
+                subtitle: "Rekod pengajaran harian",
+                status: "coming_soon",
+                url: "#",
+                accentBg: "bg-slate-100",
+                accentText: "text-slate-500",
+                iconSvg: `
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>`
+            },
+            {
+                id: 4,
+                title: "e-BKK Pro (Kawalan Kelas)",
+                subtitle: "Kawalan & pemantauan kelas",
+                status: "coming_soon",
+                url: "#",
+                accentBg: "bg-slate-100",
+                accentText: "text-slate-500",
+                iconSvg: `
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>`
+            },
+            {
+                id: 5,
+                title: "ReliefPro Mobile",
+                subtitle: "Pengurusan guru ganti",
+                status: "coming_soon",
+                url: "#",
+                accentBg: "bg-slate-100",
+                accentText: "text-slate-500",
+                iconSvg: `
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                    </svg>`
+            },
+            {
+                id: 6,
+                title: "Rancangan Pengajaran Tahunan 2027",
+                subtitle: "Perancangan kurikulum & RPT",
+                status: "active", // "active" atau "coming_soon"
+                url: "#",         // <-- TAMPAL PAUTAN RPT 2027 DI SINI NANTI
+                accentBg: "bg-blue-50",
+                accentText: "text-navy-700",
+                iconSvg: `
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                    </svg>`
+            }
+        ];
+
+        // Keadaan penapis semasa
+        let currentFilter = 'all';
+
+        /**
+         * Memaparkan tarikh, masa langsung & ucapan dinamik dalam Bahasa Melayu
+         */
+        function updateLiveDateTime() {
+            const now = new Date();
+            const hour = now.getHours();
+
+            let greeting = "Selamat Pagi";
+            if (hour >= 12 && hour < 15) {
+                greeting = "Selamat Tengah Hari";
+            } else if (hour >= 15 && hour < 19) {
+                greeting = "Selamat Petang";
+            } else if (hour >= 19 || hour < 5) {
+                greeting = "Selamat Malam";
+            }
+
+            const greetingEl = document.getElementById('greeting-text');
+            if (greetingEl) {
+                greetingEl.textContent = `${greeting}, Warga SK Tandek`;
+            }
+
+            const days = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+            const months = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+            const hours12 = hour % 12 || 12;
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const ampm = hour >= 12 ? 'PTG' : 'PG';
+            const formattedDateTime = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} • ${hours12}:${minutes} ${ampm}`;
+
+            const dateTimeEl = document.getElementById('current-datetime');
+            if (dateTimeEl) {
+                dateTimeEl.textContent = formattedDateTime;
+            }
+        }
+
+        /**
+         * Mengemas kini ringkasan bilangan aplikasi Aktif & Akan Datang
+         */
+        function updateStatusSummary() {
+            const activeCount = APPS_CONFIG.filter(app => app.status === 'active').length;
+            const comingSoonCount = APPS_CONFIG.filter(app => app.status === 'coming_soon').length;
+            const summaryEl = document.getElementById('status-summary');
+            if (summaryEl) {
+                summaryEl.textContent = `${activeCount} Aktif • ${comingSoonCount} Akan Datang`;
+            }
+        }
+
+        /**
+         * Menjana kad aplikasi berdasarkan penapis yang dipilih
+         */
+        function renderApps() {
+            const grid = document.getElementById('apps-grid');
+            if (!grid) return;
+
+            const filteredApps = APPS_CONFIG.filter(app => {
+                if (currentFilter === 'all') return true;
+                return app.status === currentFilter;
+            });
+
+            grid.innerHTML = filteredApps.map(app => {
+                const isActive = app.status === 'active';
+
+                const cardClasses = isActive
+                    ? 'bg-white border-blue-200/90 hover:border-navy-700/50 shadow-card hover:shadow-card-hover'
+                    : 'bg-slate-50/90 border-slate-200/80 opacity-85 shadow-sm';
+
+                const badgeHtml = isActive
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-bold">
+                           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Aktif
+                       </span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 text-[10px] font-semibold">
+                           Akan Datang
+                       </span>`;
+
+                const actionIndicator = isActive
+                    ? `<div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-navy-700">
+                           <span>Buka Aplikasi</span>
+                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                               <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                           </svg>
+                       </div>`
+                    : `<div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-medium text-slate-400">
+                           <span>Dalam Pembangunan</span>
+                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                           </svg>
+                       </div>`;
+
+                return `
+                    <button
+                        type="button"
+                        onclick="handleAppClick(${app.id})"
+                        class="app-card text-left w-full rounded-2xl p-4 border flex flex-col justify-between min-h-[168px] focus:outline-none focus:ring-2 focus:ring-navy-700/40 ${cardClasses}">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="w-11 h-11 rounded-xl ${app.accentBg} ${app.accentText} flex items-center justify-center shrink-0">
+                                    ${app.iconSvg}
+                                </div>
+                                ${badgeHtml}
+                            </div>
+                            <h3 class="font-display text-sm font-bold ${isActive ? 'text-navy-900' : 'text-slate-700'} leading-snug">
+                                ${app.title}
+                            </h3>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                                ${app.subtitle}
+                            </p>
+                        </div>
+                        ${actionIndicator}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Menukar penapis aktif (Semua / Aktif / Akan Datang)
+         */
+        function setFilter(filterType) {
+            currentFilter = filterType;
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-navy-900', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+
+            const activeBtn = document.getElementById(`filter-${filterType}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-100', 'text-slate-600');
+                activeBtn.classList.add('bg-navy-900', 'text-white', 'shadow-sm');
+            }
+
+            renderApps();
+        }
+
+        /**
+         * Mengendalikan klik pada kad aplikasi
+         */
+        function handleAppClick(appId) {
+            const app = APPS_CONFIG.find(item => item.id === appId);
+            if (!app) return;
+
+            if (app.status === 'active' && app.url && app.url.trim() !== '' && app.url.trim() !== '#') {
+                window.open(app.url, '_blank', 'noopener,noreferrer');
+                return;
+            }
+
+            openAppModal(app);
+        }
+
+        /**
+         * Membuka Modal Butiran Aplikasi
+         */
+        function openAppModal(app) {
+            const modal = document.getElementById('app-modal');
+            const iconBox = document.getElementById('modal-icon-box');
+            const badge = document.getElementById('modal-badge');
+            const title = document.getElementById('modal-title');
+            const subtitle = document.getElementById('modal-subtitle');
+            const messageBox = document.getElementById('modal-message-box');
+
+            iconBox.className = `w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center ${app.accentBg} ${app.accentText}`;
+            iconBox.innerHTML = app.iconSvg;
+            title.textContent = app.title;
+            subtitle.textContent = app.subtitle;
+
+            if (app.status === 'active') {
+                badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide mb-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200';
+                badge.textContent = 'Aktif • Dalam Penyelarasan';
+                messageBox.innerHTML = `
+                    <p class="font-semibold text-navy-900 mb-1">Pautan sedang dalam penyelarasan</p>
+                    <p>Pautan bagi modul <strong>${app.title}</strong> sedang dalam penyelarasan oleh pentadbir sistem (Cikgu Syahrul) dan akan diaktifkan sepenuhnya dalam masa terdekat.</p>
+                `;
+            } else {
+                badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide mb-1.5 bg-amber-50 text-amber-700 border border-amber-200';
+                badge.textContent = 'Akan Datang';
+                messageBox.innerHTML = `
+                    <p class="font-semibold text-navy-900 mb-1">Modul Dalam Pembangunan</p>
+                    <p>Modul <strong>${app.title}</strong> sedang dibangunkan dan akan diaktifkan tidak lama lagi untuk kegunaan rasmi Guru &amp; AKP SK Tandek.</p>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeAppModal() {
+            document.getElementById('app-modal').classList.add('hidden');
+        }
+
+        function openInfoModal() {
+            document.getElementById('info-modal').classList.remove('hidden');
+        }
+
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        // Mulakan aplikasi apabila halaman selesai dimuatkan
+        window.addEventListener('DOMContentLoaded', () => {
+            updateLiveDateTime();
+            setInterval(updateLiveDateTime, 30000); // Kemas kini masa setiap 30 saat
+            updateStatusSummary();
+            renderApps();
+        });
+    </script>
+</body>
+</html>
